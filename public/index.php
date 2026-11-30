@@ -491,7 +491,7 @@ $cog_chunks = array_chunk($cogs, $per_page);
 							<!-- Icon downloaded from https://icon-sets.iconify.design/bi/toggle-on/ -->
 							<path d="M0 0h16v16H0z" fill="none" />
 							<path fill="currentColor" d="M5 3a5 5 0 0 0 0 10h6a5 5 0 0 0 0-10zm6 9a4 4 0 1 1 0-8a4 4 0 0 1 0 8" />
-						</svg><b>Required Permissions</b><l><?= implode(' ', $cog->permissions) ?></l></t>
+						</svg><b>Required Permissions</b><l><?= implode(', ', $cog->permissions) ?></l></t>
 					<?php } ?>
 					<?php if ($cog->getAllRequirements()) { ?>
 						<t><svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 16 20">
