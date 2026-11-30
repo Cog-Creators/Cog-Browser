@@ -63,6 +63,43 @@ function getArrayOfStrings(array $data, string $key) : array {
 	return $output;
 }
 
+function getNullableMapOfStrings(array $data, string $key) : ?array {
+	if (
+		!isset($data[$key])
+		|| !is_array($data[$key])
+		|| array_key_first($data[$key]) === 0  // verify that the array is not a list
+	) {
+		return null;
+	}
+	$output = [];
+	foreach ($data[$key] as $mapKey => $mapValue) {
+		if (!is_string($mapValue)) {
+			return null;
+		}
+		$output[$mapKey] = $mapValue;
+	}
+	return $output;
+}
+
+const PRIVILEGED_INTENTS = [
+    'presences' => 'Guild Presences',
+    'members' => 'Guild Members',
+    'message_content' => 'Message Content',
+];
+
+function getPrivilegedIntentsMap(array $data, string $key) : ?array {
+	$output = getNullableMapOfStrings($data, $key);
+	if (is_null($output)) {
+		return null;
+	}
+	foreach ($output as $intentName => $reason) {
+		if (!array_key_exists($intentName, PRIVILEGED_INTENTS)) {
+			return null;
+		}
+	}
+	return $output;
+}
+
 function datetimecmp($a, $b) {
 	if ($a == $b) {
 		return 0;
@@ -208,6 +245,8 @@ class Cog
 		public bool $disabled = false,
 		public bool $hidden = false,
 		public array $requirements = [],
+		public array $optionalPrivilegedIntents = [],
+		public ?array $requiredPrivilegedIntents = null,
 		public array $permissions = [],
 		array $tags = [],
 	) {
@@ -249,6 +288,20 @@ class Cog
 		) {
 			$minPythonVersion = implode('.', $data['min_python_version']);
 		}
+		$optionalPrivilegedIntents = getPrivilegedIntentsMap($data, 'optional_privileged_intents');
+		$requiredPrivilegedIntents = getPrivilegedIntentsMap($data, 'required_privileged_intents');
+		if (is_null($optionalPrivilegedIntents)) {
+			$optionalPrivilegedIntents = [];
+		} elseif (is_null($requiredPrivilegedIntents)) {
+			// optional privileged intents cannot be specified when required aren't
+			$optionalPrivilegedIntents = [];
+		}
+		foreach ($requiredPrivilegedIntents ?? [] as $intentName => $reason) {
+			if (array_key_exists($intentName, $optionalPrivilegedIntents)) {
+				// required privileged intent cannot be optional
+				unset($optionalPrivilegedIntents[$intentName]);
+			}
+		}
 		return new static(
 			name: $name,
 			repo: $repo,
@@ -265,6 +318,8 @@ class Cog
 			disabled: getBool($data, 'disabled'),
 			hidden: getBool($data, 'hidden'),
 			requirements: getArrayOfStrings($data, 'requirements'),
+			optionalPrivilegedIntents: $optionalPrivilegedIntents,
+			requiredPrivilegedIntents: $requiredPrivilegedIntents,
 			permissions: getArrayOfStrings($data, 'permissions'),
 			tags: getArrayOfStrings($data, 'tags'),
 		);
@@ -272,6 +327,31 @@ class Cog
 
 	public function getAllRequirements() : array {
 		return $this->allRequirements;
+	}
+
+	public function getOptionalPrivilegedIntentLines() : array {
+		$output = [];
+		foreach ($this->optionalPrivilegedIntents as $intentName => $reason) {
+			$friendlyIntentName = PRIVILEGED_INTENTS[$intentName];
+			$output[] = "$friendlyIntentName - $reason";
+		}
+		return $output;
+	}
+
+	public function getRequiredPrivilegedIntentLines() : array {
+		if (is_null($this->requiredPrivilegedIntents)) {
+			return [
+				"This cog does not specify the privileged intents it requires."
+				. " It's likely that it requires at least Guild Members"
+				. " or Message Content intent to function."
+			];
+		}
+		$output = [];
+		foreach ($this->requiredPrivilegedIntents as $intentName => $reason) {
+			$friendlyIntentName = PRIVILEGED_INTENTS[$intentName];
+			$output[] = "$friendlyIntentName - $reason";
+		}
+		return $output;
 	}
 }
 
@@ -485,6 +565,20 @@ $cog_chunks = array_chunk($cogs, $per_page);
 						    <path d="M8 5.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0a3.5 3.5 0 0 1-7 0" />
 						  </g>
 						</svg><?= nl2br(htmlentities($cog->endUserDataStatement)) ?></t>
+					<?php } ?>
+					<?php if ($cog->optionalPrivilegedIntents) { ?>
+						<t><svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 16 16">
+							<!-- Icon downloaded from https://icon-sets.iconify.design/bi/toggles/ -->
+							<path d="M0 0h16v16H0z" fill="none" />
+							<path fill="currentColor" d="M4.5 9a3.5 3.5 0 1 0 0 7h7a3.5 3.5 0 1 0 0-7zm7 6a2.5 2.5 0 1 1 0-5a2.5 2.5 0 0 1 0 5m-7-14a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5m2.45 0A3.5 3.5 0 0 1 8 3.5A3.5 3.5 0 0 1 6.95 6h4.55a2.5 2.5 0 0 0 0-5zM4.5 0h7a3.5 3.5 0 1 1 0 7h-7a3.5 3.5 0 1 1 0-7" />
+						</svg><b>Optional privileged intents</b><l><?= implode('</l><l>', $cog->getOptionalPrivilegedIntentLines()) ?></l></t>
+					<?php } ?>
+					<?php if ($cog->requiredPrivilegedIntents !== []) { ?>
+						<t><svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 16 16">
+							<!-- Icon downloaded from https://icon-sets.iconify.design/bi/toggle-on/ -->
+							<path d="M0 0h16v16H0z" fill="none" />
+							<path fill="currentColor" d="M5 3a5 5 0 0 0 0 10h6a5 5 0 0 0 0-10zm6 9a4 4 0 1 1 0-8a4 4 0 0 1 0 8" />
+						</svg><b>Required privileged intents</b><l><?= implode('</l><l>', $cog->getRequiredPrivilegedIntentLines()) ?></l></t>
 					<?php } ?>
 					<?php if ($cog->permissions) { ?>
 						<t><svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 16 16">
