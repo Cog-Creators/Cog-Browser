@@ -84,7 +84,7 @@ body>div svg.icon {
 	top: 4px;
 	height: 25px;
 	width: 25px;
-	fill: #000;
+	color: #000;
 	opacity: .6
 }
 
@@ -206,7 +206,7 @@ body>div.nav.bottom a {
 }
 
 body>div.nav.bottom svg.icon {
-    fill: #FFF;
+    color: #fff;
 }
 
 body>div.search {
@@ -252,7 +252,7 @@ body>div.search button svg.icon {
 	top: 8px;
 	height: 19px;
 	width: 19px;
-	fill: #000;
+	color: #000;
 	outline: none;
 }
 
@@ -358,7 +358,7 @@ body>div.list div t svg.icon {
 
 body>div.list div l {
     display: block;
-    margin-left: 8px;
+    margin-left: 9px;
     border-left: 2px solid rgba(0, 0, 0, .3);
     padding-left: 10px;
     line-height: 22px;
