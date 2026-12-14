@@ -349,7 +349,7 @@ class Cog
 		$output = [];
 		foreach ($this->requiredPrivilegedIntents as $intentName => $reason) {
 			$friendlyIntentName = PRIVILEGED_INTENTS[$intentName];
-			$output[] = "<b>$friendlyIntentName</b> - $reason";
+			$output[] = "<strong>$friendlyIntentName</strong> - $reason";
 		}
 		return $output;
 	}
