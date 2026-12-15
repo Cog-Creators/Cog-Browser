@@ -329,16 +329,16 @@ class Cog
 		return $this->allRequirements;
 	}
 
-	public function getOptionalPrivilegedIntentLines() : array {
+	public function getOptionalPrivilegedIntentHtmlLines() : array {
 		$output = [];
 		foreach ($this->optionalPrivilegedIntents as $intentName => $reason) {
 			$friendlyIntentName = PRIVILEGED_INTENTS[$intentName];
-			$output[] = "$friendlyIntentName - $reason";
+			$output[] = "<strong>$friendlyIntentName</strong> - $reason";
 		}
 		return $output;
 	}
 
-	public function getRequiredPrivilegedIntentLines() : array {
+	public function getRequiredPrivilegedIntentHtmlLines() : array {
 		if (is_null($this->requiredPrivilegedIntents)) {
 			return [
 				"This cog does not specify the privileged intents it requires."
@@ -571,14 +571,14 @@ $cog_chunks = array_chunk($cogs, $per_page);
 							<!-- Icon downloaded from https://icon-sets.iconify.design/bi/toggles/ -->
 							<path d="M0 0h16v16H0z" fill="none" />
 							<path fill="currentColor" d="M4.5 9a3.5 3.5 0 1 0 0 7h7a3.5 3.5 0 1 0 0-7zm7 6a2.5 2.5 0 1 1 0-5a2.5 2.5 0 0 1 0 5m-7-14a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5m2.45 0A3.5 3.5 0 0 1 8 3.5A3.5 3.5 0 0 1 6.95 6h4.55a2.5 2.5 0 0 0 0-5zM4.5 0h7a3.5 3.5 0 1 1 0 7h-7a3.5 3.5 0 1 1 0-7" />
-						</svg><b>Optional privileged intents</b><l><?= implode('</l><l>', $cog->getOptionalPrivilegedIntentLines()) ?></l></t>
+						</svg><b>Optional privileged intents</b><l><?= implode('</l><l>', $cog->getOptionalPrivilegedIntentHtmlLines()) ?></l></t>
 					<?php } ?>
 					<?php if ($cog->requiredPrivilegedIntents !== []) { ?>
 						<t><svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 16 16">
 							<!-- Icon downloaded from https://icon-sets.iconify.design/bi/toggle-on/ -->
 							<path d="M0 0h16v16H0z" fill="none" />
 							<path fill="currentColor" d="M5 3a5 5 0 0 0 0 10h6a5 5 0 0 0 0-10zm6 9a4 4 0 1 1 0-8a4 4 0 0 1 0 8" />
-						</svg><b>Required privileged intents</b><l><?= implode('</l><l>', $cog->getRequiredPrivilegedIntentLines()) ?></l></t>
+						</svg><b>Required privileged intents</b><l><?= implode('</l><l>', $cog->getRequiredPrivilegedIntentHtmlLines()) ?></l></t>
 					<?php } ?>
 					<?php if ($cog->permissions) { ?>
 						<t><svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 16 16">
